@@ -1,14 +1,20 @@
 // Übungsauswahl: was passt zu Geräten und Erfahrungsstufe
+import { STUFEN } from "./typen";
 import type { Bewegungsmuster, Eingaben, Uebung } from "./typen";
 
 export type Auswahlkriterien = Pick<Eingaben, "stufe" | "geraete">;
 
 /** Prüft, ob alle nötigen Geräte vorhanden sind und die Übung nicht über der Stufe liegt. */
 export function istErlaubt(
-  _uebung: Uebung,
-  _kriterien: Auswahlkriterien,
+  uebung: Uebung,
+  kriterien: Auswahlkriterien,
 ): boolean {
-  throw new Error("Noch nicht umgesetzt");
+  const alleGeraeteVorhanden = uebung.geraete.every((geraet) =>
+    kriterien.geraete.includes(geraet),
+  );
+  const nichtZuSchwer =
+    STUFEN.indexOf(uebung.stufe) <= STUFEN.indexOf(kriterien.stufe);
+  return alleGeraeteVorhanden && nichtZuSchwer;
 }
 
 /**
@@ -16,10 +22,18 @@ export function istErlaubt(
  * bei gleicher Stufe in der Reihenfolge der Liste. Ohne Zufall.
  */
 export function waehleUebungen(
-  _uebungen: readonly Uebung[],
-  _muster: Bewegungsmuster,
-  _anzahl: number,
-  _kriterien: Auswahlkriterien,
+  uebungen: readonly Uebung[],
+  muster: Bewegungsmuster,
+  anzahl: number,
+  kriterien: Auswahlkriterien,
 ): Uebung[] {
-  throw new Error("Noch nicht umgesetzt");
+  return (
+    uebungen
+      .filter(
+        (uebung) => uebung.muster === muster && istErlaubt(uebung, kriterien),
+      )
+      // sort ist stabil: Bei gleicher Stufe bleibt die Reihenfolge der Liste erhalten.
+      .sort((a, b) => STUFEN.indexOf(b.stufe) - STUFEN.indexOf(a.stufe))
+      .slice(0, Math.max(0, anzahl))
+  );
 }
