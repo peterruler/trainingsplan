@@ -88,10 +88,28 @@ thead th {
   }
 }
 
-/* Beim Drucken steht nur der Plan auf dem Blatt. */
+/* Die Plan-Überschrift bekommt nach dem Erstellen den Fokus, braucht aber keinen Rahmen. */
+#plan h2:focus {
+  outline: none;
+}
+
+.hinweise {
+  padding-left: 1.2rem;
+}
+
+/* Beim Drucken steht nur der Plan auf dem Blatt, und kein Tag wird über zwei Seiten getrennt. */
 @media print {
   form,
   .fehler {
     display: none;
+  }
+
+  #plan section,
+  tr {
+    break-inside: avoid;
+  }
+
+  h3 {
+    break-after: avoid;
   }
 }

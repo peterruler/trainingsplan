@@ -133,11 +133,7 @@ function verstoesse(eingaben: Eingaben, plan: Plan): string[] {
         );
       }
 
-      const erwartet = umfangFuer(
-        eingaben.ziel,
-        eingaben.stufe,
-        uebung.einheit,
-      );
+      const erwartet = umfangFuer(eingaben.ziel, eingaben.stufe, uebung);
       if (JSON.stringify(umfang) !== JSON.stringify(erwartet)) {
         gefunden.push(`${tagName}: ${uebung.id} hat einen falschen Umfang`);
       }

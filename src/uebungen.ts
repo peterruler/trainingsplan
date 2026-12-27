@@ -1,8 +1,9 @@
 // Übungsdatenbank
 import type { Uebung } from "./typen";
 
-// Die Reihenfolge zählt: Bei gleicher Stufe wählt der Plan die Übung, die weiter oben steht.
-// Deshalb stehen innerhalb einer Stufe die Geräte-Übungen vor den Übungen ohne Gerät.
+// Die Reihenfolge zählt: Innerhalb einer Stufe wählt der Plan zuerst die Übung, die weiter oben steht.
+// Oben stehen deshalb die wichtigsten Übungen der Stufe, in der Regel die mit Gerät.
+// Ausnahme Beine: Kniebeugen und Ausfallschritte stehen vor der Nebenübung mit Band.
 export const UEBUNGEN: readonly Uebung[] = [
   // Drücken
   {
@@ -213,15 +214,6 @@ export const UEBUNGEN: readonly Uebung[] = [
 
   // Beine
   {
-    id: "seitschritte-mit-band",
-    name: "Seitschritte mit Band",
-    leichtereVariante: "Seitschritte mit Band über den Knien (kürzerer Hebel)",
-    muster: "beine",
-    stufe: "anfaenger",
-    geraete: ["baender"],
-    einheit: "wiederholungen",
-  },
-  {
     id: "kniebeugen",
     name: "Kniebeugen",
     leichtereVariante: "Halbe Kniebeugen (Gesäß bleibt über Kniehöhe)",
@@ -237,6 +229,15 @@ export const UEBUNGEN: readonly Uebung[] = [
     muster: "beine",
     stufe: "anfaenger",
     geraete: [],
+    einheit: "wiederholungen",
+  },
+  {
+    id: "seitschritte-mit-band",
+    name: "Seitschritte mit Band",
+    leichtereVariante: "Seitschritte mit Band über den Knien (kürzerer Hebel)",
+    muster: "beine",
+    stufe: "anfaenger",
+    geraete: ["baender"],
     einheit: "wiederholungen",
   },
   {

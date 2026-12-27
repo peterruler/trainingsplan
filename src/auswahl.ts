@@ -1,6 +1,6 @@
 // Übungsauswahl: was passt zu Geräten und Erfahrungsstufe
 import { STUFEN } from "./typen";
-import type { Bewegungsmuster, Eingaben, Uebung } from "./typen";
+import type { Bewegungsmuster, Eingaben, Stufe, Uebung, Ziel } from "./typen";
 
 export type Auswahlkriterien = Pick<Eingaben, "stufe" | "geraete">;
 
@@ -18,12 +18,21 @@ export function istErlaubt(
 }
 
 /**
+ * Liefert die höchste Stufe, aus der Übungen gewählt werden. Für das Ziel Ausdauer liegt sie
+ * eine Stufe unter der eigenen, damit viele Wiederholungen möglich sind.
+ */
+export function hoechsteStufeFuer(stufe: Stufe, ziel: Ziel): Stufe {
+  if (ziel !== "ausdauer") return stufe;
+  return STUFEN[Math.max(0, STUFEN.indexOf(stufe) - 1)] ?? stufe;
+}
+
+/**
  * Wählt bis zu `anzahl` erlaubte Übungen eines Bewegungsmusters. Ohne Zufall.
  *
- * Zur Wahl stehen die schwersten erlaubten Übungen – doppelt so viele, wie ein Tag braucht
- * (bei gleicher Stufe in der Reihenfolge der Liste). Der `durchgang` zählt, zum wievielten Mal
- * das Bewegungsmuster in der Woche drankommt (ab 0): Durchgang 0 nimmt die schwersten, der
- * nächste die folgenden, danach geht es von vorn los. So wechseln die Übungen über die Woche.
+ * Gewählt wird Stufe für Stufe, die schwerste zuerst; innerhalb einer Stufe gilt die Reihenfolge
+ * der Liste. Der `durchgang` zählt, zum wievielten Mal das Bewegungsmuster in der Woche drankommt
+ * (ab 0). Hat eine Stufe mehr Übungen, als noch gebraucht werden, rückt die Auswahl je Durchgang
+ * um eine Übung weiter. So wechseln die Übungen über die Woche, ohne dass ein Tag leichter wird.
  */
 export function waehleUebungen(
   uebungen: readonly Uebung[],
@@ -37,25 +46,26 @@ export function waehleUebungen(
       `Ungültiger Durchgang: ${durchgang}. Erwartet wird eine ganze Zahl ab 0.`,
     );
   }
-  const menge = Math.max(0, anzahl);
+  const erlaubt = uebungen.filter(
+    (uebung) => uebung.muster === muster && istErlaubt(uebung, kriterien),
+  );
 
-  const auswahl = uebungen
-    .filter(
-      (uebung) => uebung.muster === muster && istErlaubt(uebung, kriterien),
-    )
-    // sort ist stabil: Bei gleicher Stufe bleibt die Reihenfolge der Liste erhalten.
-    .sort((a, b) => STUFEN.indexOf(b.stufe) - STUFEN.indexOf(a.stufe))
-    .slice(0, 2 * menge);
+  const gewaehlt: Uebung[] = [];
+  for (const stufe of [...STUFEN].reverse()) {
+    const fehlen = anzahl - gewaehlt.length;
+    if (fehlen <= 0) break;
 
-  // Nichts zu wechseln: Es passen höchstens so viele Übungen, wie der Tag braucht.
-  if (auswahl.length <= menge) return auswahl;
-
-  // Fenster von `menge` Übungen, das je Durchgang um `menge` weiterrückt und am Ende umbricht.
-  const start = (durchgang * menge) % auswahl.length;
-  const gewaehlt = new Set<number>();
-  for (let schritt = 0; schritt < menge; schritt++) {
-    gewaehlt.add((start + schritt) % auswahl.length);
+    const gruppe = erlaubt.filter((uebung) => uebung.stufe === stufe);
+    if (gruppe.length <= fehlen) {
+      gewaehlt.push(...gruppe);
+      continue;
+    }
+    // Fenster von `fehlen` Übungen, das je Durchgang um eine Übung weiterrückt und am Ende umbricht.
+    const start = durchgang % gruppe.length;
+    const imFenster = (index: number) =>
+      (index - start + gruppe.length) % gruppe.length < fehlen;
+    // Die Reihenfolge der Liste bleibt erhalten.
+    gewaehlt.push(...gruppe.filter((_, index) => imFenster(index)));
   }
-  // Die Reihenfolge der Auswahl bleibt erhalten: die schwerste Übung zuerst.
-  return auswahl.filter((_, index) => gewaehlt.has(index));
+  return gewaehlt;
 }

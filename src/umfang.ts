@@ -1,5 +1,5 @@
 // Umfang: Sätze und Wiederholungen bzw. Sekunden je Ziel
-import type { Einheit, Stufe, Umfang, Ziel } from "./typen";
+import type { Einheit, Stufe, Uebung, Umfang, Ziel } from "./typen";
 
 interface Bereich {
   von: number;
@@ -26,12 +26,26 @@ const RICHTWERTE: Record<Ziel, { saetze: Bereich } & Record<Einheit, Bereich>> =
     },
   };
 
-/** Liefert Sätze und Bereich für eine Übung, abhängig von Ziel, Stufe und Einheit. */
-export function umfangFuer(ziel: Ziel, stufe: Stufe, einheit: Einheit): Umfang {
+// Kraft mit leichten Übungen: Der niedrige Bereich lohnt sich nur bei schweren Übungen.
+// Übungen der Anfänger-Stufe bekommen deshalb etwas mehr Wiederholungen bzw. längeres Halten.
+const KRAFT_LEICHT: Record<Einheit, Bereich> = {
+  wiederholungen: { von: 5, bis: 8 },
+  sekunden: { von: 15, bis: 30 },
+};
+
+/** Liefert Sätze und Bereich für eine Übung, abhängig von Ziel, Stufe des Sportlers und der Übung selbst. */
+export function umfangFuer(
+  ziel: Ziel,
+  stufe: Stufe,
+  uebung: Pick<Uebung, "einheit" | "stufe">,
+): Umfang {
   const richtwert = RICHTWERTE[ziel];
   // Anfänger bekommen die untere Satzzahl des Richtwerts, alle anderen die obere.
   const saetze =
     stufe === "anfaenger" ? richtwert.saetze.von : richtwert.saetze.bis;
-  const { von, bis } = richtwert[einheit];
-  return { saetze, von, bis, einheit };
+  const leichteKraftuebung = ziel === "kraft" && uebung.stufe === "anfaenger";
+  const { von, bis } = leichteKraftuebung
+    ? KRAFT_LEICHT[uebung.einheit]
+    : richtwert[uebung.einheit];
+  return { saetze, von, bis, einheit: uebung.einheit };
 }

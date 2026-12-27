@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { istErlaubt, waehleUebungen } from "./auswahl";
+import { hoechsteStufeFuer, istErlaubt, waehleUebungen } from "./auswahl";
 import { GERAETE } from "./typen";
 import type { Bewegungsmuster, Geraet, Stufe, Uebung } from "./typen";
 
@@ -266,41 +266,70 @@ describe("waehleUebungen", () => {
   });
 });
 
+describe("hoechsteStufeFuer: Ausdauer wählt leichtere Übungen", () => {
+  test.each<[Stufe, Stufe]>([
+    ["anfaenger", "anfaenger"],
+    ["fortgeschritten", "anfaenger"],
+    ["profi", "fortgeschritten"],
+  ])("Ausdauer: %s wählt höchstens aus Stufe %s", (stufe, erwartet) => {
+    expect(hoechsteStufeFuer(stufe, "ausdauer")).toBe(erwartet);
+  });
+
+  test.each<Stufe>(["anfaenger", "fortgeschritten", "profi"])(
+    "Kraft und Muskelaufbau: %s wählt bis zur eigenen Stufe",
+    (stufe) => {
+      expect(hoechsteStufeFuer(stufe, "kraft")).toBe(stufe);
+      expect(hoechsteStufeFuer(stufe, "muskelaufbau")).toBe(stufe);
+    },
+  );
+});
+
 describe("waehleUebungen: Wechsel über die Woche", () => {
   // Der Durchgang zählt, zum wievielten Mal das Bewegungsmuster in der Woche drankommt (ab 0).
-  // Gewechselt wird nur zwischen den schwersten erlaubten Übungen: doppelt so viele, wie ein Tag braucht.
+  // Gewählt wird Stufe für Stufe, die schwerste zuerst. Gewechselt wird nur innerhalb einer Stufe,
+  // und nur, wenn sie mehr Übungen hat als gebraucht werden. So wird kein Tag leichter als der erste.
   const profiMitAllem = { stufe: "profi", geraete: GERAETE } as const;
+  const STUFENFOLGE = ["anfaenger", "fortgeschritten", "profi"];
 
   test("Durchgang 0 ergibt dieselbe Auswahl wie ohne Angabe", () => {
-    const ohne = waehleUebungen(LISTE, "druecken", 2, profiMitAllem);
-    const mit = waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 0);
+    const ohne = waehleUebungen(LISTE, "druecken", 3, profiMitAllem);
+    const mit = waehleUebungen(LISTE, "druecken", 3, profiMitAllem, 0);
     expect(ids(mit)).toEqual(ids(ohne));
   });
 
-  test("der zweite Durchgang bringt die nächstschwersten Übungen, der dritte wieder die ersten", () => {
-    expect(ids(waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 0))).toEqual(
-      ["ring-dips", "handstand-liegestuetze"],
+  test("hat die schwerste Stufe mehr Übungen als gebraucht, wechseln sie reihum", () => {
+    expect(ids(waehleUebungen(LISTE, "druecken", 1, profiMitAllem, 0))).toEqual(
+      ["ring-dips"],
     );
-    expect(ids(waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 1))).toEqual(
-      ["pike-push-ups", "dips"],
+    expect(ids(waehleUebungen(LISTE, "druecken", 1, profiMitAllem, 1))).toEqual(
+      ["handstand-liegestuetze"],
     );
-    expect(ids(waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 2))).toEqual(
-      ["ring-dips", "handstand-liegestuetze"],
+    expect(ids(waehleUebungen(LISTE, "druecken", 1, profiMitAllem, 2))).toEqual(
+      ["ring-dips"],
     );
   });
 
-  test("leichtere Übungen jenseits der doppelten Tagesmenge kommen nie dran", () => {
-    for (let durchgang = 0; durchgang < 8; durchgang++) {
-      const auswahl = ids(
-        waehleUebungen(LISTE, "druecken", 2, profiMitAllem, durchgang),
-      );
-      expect(auswahl).not.toContain("liegestuetze");
-      expect(auswahl).not.toContain("knie-liegestuetze");
+  test("hat die schwerste Stufe genau so viele Übungen wie gebraucht, bleibt die Auswahl gleich", () => {
+    for (let durchgang = 0; durchgang < 4; durchgang++) {
+      expect(
+        ids(waehleUebungen(LISTE, "druecken", 2, profiMitAllem, durchgang)),
+      ).toEqual(["ring-dips", "handstand-liegestuetze"]);
     }
   });
 
-  test("gibt es weniger als die doppelte Tagesmenge, wechseln die vorhandenen Übungen durch", () => {
-    // Drei erlaubte Übungen, zwei je Tag: Jede Übung setzt reihum einmal aus.
+  test("die schwersten Übungen bleiben jeden Tag, gewechselt wird nur beim Auffüllen", () => {
+    expect(ids(waehleUebungen(LISTE, "druecken", 3, profiMitAllem, 0))).toEqual(
+      ["ring-dips", "handstand-liegestuetze", "pike-push-ups"],
+    );
+    expect(ids(waehleUebungen(LISTE, "druecken", 3, profiMitAllem, 1))).toEqual(
+      ["ring-dips", "handstand-liegestuetze", "dips"],
+    );
+    expect(ids(waehleUebungen(LISTE, "druecken", 3, profiMitAllem, 2))).toEqual(
+      ["ring-dips", "handstand-liegestuetze", "pike-push-ups"],
+    );
+  });
+
+  test("Fortgeschrittene ohne Geräte behalten ihre schwerste Übung und wechseln die leichtere", () => {
     const kriterien = { stufe: "fortgeschritten", geraete: [] } as const;
     expect(ids(waehleUebungen(LISTE, "druecken", 2, kriterien, 0))).toEqual([
       "pike-push-ups",
@@ -311,25 +340,33 @@ describe("waehleUebungen: Wechsel über die Woche", () => {
       "knie-liegestuetze",
     ]);
     expect(ids(waehleUebungen(LISTE, "druecken", 2, kriterien, 2))).toEqual([
-      "liegestuetze",
-      "knie-liegestuetze",
-    ]);
-    expect(ids(waehleUebungen(LISTE, "druecken", 2, kriterien, 3))).toEqual([
       "pike-push-ups",
       "liegestuetze",
     ]);
   });
 
-  test("eine einzelne Übung je Tag wechselt zwischen den zwei schwersten", () => {
+  test("innerhalb einer Stufe rückt die Auswahl je Durchgang um eine Übung weiter", () => {
+    const drei = [
+      uebung("a", "beine", "anfaenger"),
+      uebung("b", "beine", "anfaenger"),
+      uebung("c", "beine", "anfaenger"),
+    ];
     const kriterien = { stufe: "anfaenger", geraete: [] } as const;
-    expect(ids(waehleUebungen(LISTE, "druecken", 1, kriterien, 0))).toEqual([
-      "liegestuetze",
+    expect(ids(waehleUebungen(drei, "beine", 2, kriterien, 0))).toEqual([
+      "a",
+      "b",
     ]);
-    expect(ids(waehleUebungen(LISTE, "druecken", 1, kriterien, 1))).toEqual([
-      "knie-liegestuetze",
+    expect(ids(waehleUebungen(drei, "beine", 2, kriterien, 1))).toEqual([
+      "b",
+      "c",
     ]);
-    expect(ids(waehleUebungen(LISTE, "druecken", 1, kriterien, 2))).toEqual([
-      "liegestuetze",
+    expect(ids(waehleUebungen(drei, "beine", 2, kriterien, 2))).toEqual([
+      "a",
+      "c",
+    ]);
+    expect(ids(waehleUebungen(drei, "beine", 2, kriterien, 3))).toEqual([
+      "a",
+      "b",
     ]);
   });
 
@@ -345,8 +382,20 @@ describe("waehleUebungen: Wechsel über die Woche", () => {
     }
   });
 
+  test.each([1, 2, 3, 4, 5])(
+    "bei %i Übungen je Tag ist kein Durchgang leichter als der erste",
+    (anzahl) => {
+      const stufenIm = (durchgang: number) =>
+        waehleUebungen(LISTE, "druecken", anzahl, profiMitAllem, durchgang).map(
+          (u) => u.stufe,
+        );
+      for (let durchgang = 1; durchgang < 8; durchgang++) {
+        expect(stufenIm(durchgang)).toEqual(stufenIm(0));
+      }
+    },
+  );
+
   test("in jedem Durchgang: richtige Anzahl, keine Übung doppelt, die schwerste zuerst", () => {
-    const stufen = ["anfaenger", "fortgeschritten", "profi"];
     for (let durchgang = 0; durchgang < 8; durchgang++) {
       const auswahl = waehleUebungen(
         LISTE,
@@ -355,7 +404,7 @@ describe("waehleUebungen: Wechsel über die Woche", () => {
         profiMitAllem,
         durchgang,
       );
-      const rang = auswahl.map((u) => stufen.indexOf(u.stufe));
+      const rang = auswahl.map((u) => STUFENFOLGE.indexOf(u.stufe));
       expect(auswahl).toHaveLength(3);
       expect(new Set(ids(auswahl)).size).toBe(3);
       expect(rang).toEqual([...rang].sort((a, b) => b - a));

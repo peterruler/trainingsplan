@@ -9,6 +9,7 @@ import {
   tagTitel,
   umfangText,
 } from "./beschriftung";
+import { hinweiseFuer } from "./hinweise";
 import { GERAETE, STUFEN, TRAININGSTAGE, ZIELE } from "./typen";
 import type { Eingaben, Plan, Trainingstag } from "./typen";
 
@@ -138,20 +139,35 @@ function tagesTabelle(tag: Trainingstag): HTMLTableElement {
   return tabelle;
 }
 
-/** Zeigt den Plan im Zielbereich an und ersetzt dabei einen früheren Plan. */
+/**
+ * Zeigt den Plan im Zielbereich an und ersetzt dabei einen früheren Plan.
+ * Liefert die Überschrift des Plans, damit der Aufrufer dorthin springen kann.
+ */
 export function zeigePlan(
   bereich: HTMLElement,
   eingaben: Eingaben,
   plan: Plan,
-): void {
+): HTMLHeadingElement {
+  const ueberschrift = element("h2", "Dein Wochenplan");
+  // Erlaubt, den Fokus per Programm auf die Überschrift zu setzen, ohne sie in die Tab-Reihenfolge aufzunehmen.
+  ueberschrift.tabIndex = -1;
+
+  const hinweise = element("ul");
+  hinweise.className = "hinweise";
+  for (const hinweis of hinweiseFuer(eingaben))
+    hinweise.append(element("li", hinweis));
+
   const abschnitte = plan.tage.map((tag) => {
     const abschnitt = element("section");
     abschnitt.append(element("h3", tagTitel(tag)), tagesTabelle(tag));
     return abschnitt;
   });
+
   bereich.replaceChildren(
-    element("h2", "Dein Wochenplan"),
+    ueberschrift,
     element("p", eingabenText(eingaben)),
+    hinweise,
     ...abschnitte,
   );
+  return ueberschrift;
 }
