@@ -53,6 +53,8 @@ export interface Uebung {
   /** Eindeutig, Kleinbuchstaben mit Bindestrichen, z. B. "australian-rows". */
   id: string;
   name: string;
+  /** Leichtere Ausführung, falls die Übung zu schwer ist. Kurzer Text, keine Übungs-ID; braucht kein zusätzliches Gerät. */
+  leichtereVariante: string;
   muster: Bewegungsmuster;
   /** Mindeststufe: Wer darunter liegt, bekommt die Übung nicht. */
   stufe: Stufe;

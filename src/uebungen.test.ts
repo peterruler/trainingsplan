@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { BEWEGUNGSMUSTER, EINHEITEN, GERAETE, STUFEN } from "./typen";
+import type { Geraet } from "./typen";
 import { UEBUNGEN } from "./uebungen";
 
 describe("Übungsdatenbank: Umfang und gültige Felder", () => {
@@ -79,5 +80,103 @@ describe("Übungsdatenbank: keine Lücken", () => {
 
   test.each(GERAETE)("%s wird von mindestens einer Übung genutzt", (geraet) => {
     expect(UEBUNGEN.some((u) => u.geraete.includes(geraet))).toBe(true);
+  });
+});
+
+// Stichwörter, an denen der Test ein Gerät im Variantentext erkennt (Groß-/Kleinschreibung egal).
+// Eine Variante darf ein Stichwort nur nennen, wenn die Übung mindestens eines der zugehörigen Geräte braucht.
+// Die Liste ist bewusst weit gefasst: Ein falscher Treffer fällt im Test auf, ein übersehenes Gerät nicht.
+// - „Ring“ zählt nur am Wortanfang (oder als „Turnring“), damit „geringer“ und „springen“ keine Ringe sind.
+// - Hängen, Klimmzüge und Dips gehen nicht nur an Stange bzw. Barren, sondern auch an den Ringen.
+const GERAETE_STICHWOERTER: readonly {
+  wort: string;
+  muster: RegExp;
+  geraete: readonly Geraet[];
+}[] = [
+  { wort: "Band", muster: /band|bänder/i, geraete: ["baender"] },
+  { wort: "Ring", muster: /(?<![a-zäöüß])ring|turnring/i, geraete: ["ringe"] },
+  { wort: "Stange", muster: /stange/i, geraete: ["klimmzugstange"] },
+  { wort: "Hang", muster: /hang|häng/i, geraete: ["klimmzugstange", "ringe"] },
+  { wort: "Klimmzug", muster: /klimmz/i, geraete: ["klimmzugstange", "ringe"] },
+  { wort: "Barren", muster: /barren/i, geraete: ["dip-barren"] },
+  { wort: "Dip", muster: /dip/i, geraete: ["dip-barren", "ringe"] },
+];
+
+/** Liefert die Stichwörter aus dem Text, für die keines der zugehörigen Geräte vorhanden ist. */
+function fremdeGeraete(text: string, vorhanden: readonly Geraet[]): string[] {
+  return GERAETE_STICHWOERTER.filter(
+    (stichwort) =>
+      stichwort.muster.test(text) &&
+      !stichwort.geraete.some((geraet) => vorhanden.includes(geraet)),
+  ).map((stichwort) => stichwort.wort);
+}
+
+describe("Übungsdatenbank: leichtere Variante", () => {
+  // Richtwert: Die Variante ist ein kurzer Name oder eine knappe Beschreibung, kein Absatz.
+  const MAX_LAENGE = 60;
+
+  test("jede Übung hat eine ausgefüllte leichtere Variante", () => {
+    const leer = UEBUNGEN.filter((u) => u.leichtereVariante.trim() === "").map(
+      (u) => u.id,
+    );
+    expect(leer).toEqual([]);
+  });
+
+  test("keine Variante ist einfach der Name der eigenen Übung", () => {
+    const gleich = UEBUNGEN.filter(
+      (u) =>
+        u.leichtereVariante.trim().toLowerCase() ===
+        u.name.trim().toLowerCase(),
+    ).map((u) => u.id);
+    expect(gleich).toEqual([]);
+  });
+
+  test(`jede Variante ist höchstens ${MAX_LAENGE} Zeichen lang`, () => {
+    const zuLang = UEBUNGEN.filter(
+      (u) => u.leichtereVariante.length > MAX_LAENGE,
+    ).map((u) => `${u.id} (${u.leichtereVariante.length} Zeichen)`);
+    expect(zuLang).toEqual([]);
+  });
+
+  test.each<[string, readonly Geraet[], string[]]>([
+    ["Klimmzüge mit Band", ["klimmzugstange"], ["Band"]],
+    ["Klimmzüge mit Bändern", ["klimmzugstange", "baender"], []],
+    ["Negativ-Klimmzüge", ["klimmzugstange"], []],
+    ["Negativ-Klimmzüge", [], ["Klimmzug"]],
+    ["Negative Ring-Dips", ["ringe"], []],
+    ["Stütz am Barren halten", ["ringe"], ["Barren"]],
+    ["Knieheben im Hang an der Stange", ["dip-barren"], ["Stange", "Hang"]],
+    ["Springen mit geringerer Höhe an der Wand", [], []],
+  ])(
+    "Geräteprüfung: „%s“ mit Geräten %j → fremde Stichwörter %j",
+    (text, vorhanden, erwartet) => {
+      expect(fremdeGeraete(text, vorhanden)).toEqual(erwartet);
+    },
+  );
+
+  test("keine Variante nennt ein Gerät, das die Übung nicht braucht", () => {
+    const ungueltig = UEBUNGEN.flatMap((u) =>
+      fremdeGeraete(u.leichtereVariante, u.geraete).map(
+        (wort) => `${u.id}: nennt „${wort}“`,
+      ),
+    );
+    expect(ungueltig).toEqual([]);
+  });
+
+  test("heißt eine Variante wie eine andere Übung, ist diese nicht schwerer und braucht kein weiteres Gerät", () => {
+    const ungueltig = UEBUNGEN.filter((u) => {
+      const andere = UEBUNGEN.find(
+        (kandidat) =>
+          kandidat.id !== u.id &&
+          kandidat.name.trim().toLowerCase() ===
+            u.leichtereVariante.trim().toLowerCase(),
+      );
+      return (
+        andere !== undefined &&
+        (STUFEN.indexOf(andere.stufe) > STUFEN.indexOf(u.stufe) ||
+          andere.geraete.some((geraet) => !u.geraete.includes(geraet)))
+      );
+    }).map((u) => u.id);
+    expect(ungueltig).toEqual([]);
   });
 });
