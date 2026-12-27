@@ -265,3 +265,109 @@ describe("waehleUebungen", () => {
     expect(ids(eingefroren)).toEqual(vorher);
   });
 });
+
+describe("waehleUebungen: Wechsel über die Woche", () => {
+  // Der Durchgang zählt, zum wievielten Mal das Bewegungsmuster in der Woche drankommt (ab 0).
+  // Gewechselt wird nur zwischen den schwersten erlaubten Übungen: doppelt so viele, wie ein Tag braucht.
+  const profiMitAllem = { stufe: "profi", geraete: GERAETE } as const;
+
+  test("Durchgang 0 ergibt dieselbe Auswahl wie ohne Angabe", () => {
+    const ohne = waehleUebungen(LISTE, "druecken", 2, profiMitAllem);
+    const mit = waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 0);
+    expect(ids(mit)).toEqual(ids(ohne));
+  });
+
+  test("der zweite Durchgang bringt die nächstschwersten Übungen, der dritte wieder die ersten", () => {
+    expect(ids(waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 0))).toEqual(
+      ["ring-dips", "handstand-liegestuetze"],
+    );
+    expect(ids(waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 1))).toEqual(
+      ["pike-push-ups", "dips"],
+    );
+    expect(ids(waehleUebungen(LISTE, "druecken", 2, profiMitAllem, 2))).toEqual(
+      ["ring-dips", "handstand-liegestuetze"],
+    );
+  });
+
+  test("leichtere Übungen jenseits der doppelten Tagesmenge kommen nie dran", () => {
+    for (let durchgang = 0; durchgang < 8; durchgang++) {
+      const auswahl = ids(
+        waehleUebungen(LISTE, "druecken", 2, profiMitAllem, durchgang),
+      );
+      expect(auswahl).not.toContain("liegestuetze");
+      expect(auswahl).not.toContain("knie-liegestuetze");
+    }
+  });
+
+  test("gibt es weniger als die doppelte Tagesmenge, wechseln die vorhandenen Übungen durch", () => {
+    // Drei erlaubte Übungen, zwei je Tag: Jede Übung setzt reihum einmal aus.
+    const kriterien = { stufe: "fortgeschritten", geraete: [] } as const;
+    expect(ids(waehleUebungen(LISTE, "druecken", 2, kriterien, 0))).toEqual([
+      "pike-push-ups",
+      "liegestuetze",
+    ]);
+    expect(ids(waehleUebungen(LISTE, "druecken", 2, kriterien, 1))).toEqual([
+      "pike-push-ups",
+      "knie-liegestuetze",
+    ]);
+    expect(ids(waehleUebungen(LISTE, "druecken", 2, kriterien, 2))).toEqual([
+      "liegestuetze",
+      "knie-liegestuetze",
+    ]);
+    expect(ids(waehleUebungen(LISTE, "druecken", 2, kriterien, 3))).toEqual([
+      "pike-push-ups",
+      "liegestuetze",
+    ]);
+  });
+
+  test("eine einzelne Übung je Tag wechselt zwischen den zwei schwersten", () => {
+    const kriterien = { stufe: "anfaenger", geraete: [] } as const;
+    expect(ids(waehleUebungen(LISTE, "druecken", 1, kriterien, 0))).toEqual([
+      "liegestuetze",
+    ]);
+    expect(ids(waehleUebungen(LISTE, "druecken", 1, kriterien, 1))).toEqual([
+      "knie-liegestuetze",
+    ]);
+    expect(ids(waehleUebungen(LISTE, "druecken", 1, kriterien, 2))).toEqual([
+      "liegestuetze",
+    ]);
+  });
+
+  test("passen nur so viele Übungen, wie der Tag braucht, bleibt die Auswahl in jedem Durchgang gleich", () => {
+    const kriterien = { stufe: "anfaenger", geraete: [] } as const;
+    for (let durchgang = 0; durchgang < 4; durchgang++) {
+      expect(
+        ids(waehleUebungen(LISTE, "druecken", 2, kriterien, durchgang)),
+      ).toEqual(["liegestuetze", "knie-liegestuetze"]);
+      expect(
+        ids(waehleUebungen(LISTE, "ziehen", 3, kriterien, durchgang)),
+      ).toEqual(["tischrudern"]);
+    }
+  });
+
+  test("in jedem Durchgang: richtige Anzahl, keine Übung doppelt, die schwerste zuerst", () => {
+    const stufen = ["anfaenger", "fortgeschritten", "profi"];
+    for (let durchgang = 0; durchgang < 8; durchgang++) {
+      const auswahl = waehleUebungen(
+        LISTE,
+        "druecken",
+        3,
+        profiMitAllem,
+        durchgang,
+      );
+      const rang = auswahl.map((u) => stufen.indexOf(u.stufe));
+      expect(auswahl).toHaveLength(3);
+      expect(new Set(ids(auswahl)).size).toBe(3);
+      expect(rang).toEqual([...rang].sort((a, b) => b - a));
+    }
+  });
+
+  test.each([-1, 1.5, Number.NaN])(
+    "lehnt den ungültigen Durchgang %s mit einer Fehlermeldung ab",
+    (durchgang) => {
+      expect(() =>
+        waehleUebungen(LISTE, "druecken", 2, profiMitAllem, durchgang),
+      ).toThrow(/Durchgang/);
+    },
+  );
+});
