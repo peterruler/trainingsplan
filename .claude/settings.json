@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "kurs": {
+      "source": {
+        "source": "directory",
+        "path": "/data/Projects/replog_L8.2-ende/replog/kurs-marketplace"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "replog-toolkit@kurs": true
+  }
+}

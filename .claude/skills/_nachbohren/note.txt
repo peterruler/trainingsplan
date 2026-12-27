@@ -1,0 +1,1 @@
+Bau mir für dieses Projekt einen Skill namens nachbohren. Wenn ich ihn mir einer Iddee oder einen Projektauftrag aufrufe, soll Claude mir so lange gezielte Fragen stellen - immer nur wenige auf einmal, mit Antwortvorschlägen -, bis alle wichtigen Entscheidungen geklärt sind. Erst dann schreibt Claude einen kurzen Plan in PLAN.md. Halte den Skill kurz und auf deutsch.
