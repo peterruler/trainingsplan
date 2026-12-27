@@ -72,9 +72,16 @@ export interface Umfang {
   einheit: Einheit;
 }
 
+/** Pause zwischen den Sätzen in Sekunden, z. B. 60 bis 90. */
+export interface Pause {
+  von: number;
+  bis: number;
+}
+
 export interface PlanUebung {
   uebung: Uebung;
   umfang: Umfang;
+  pause: Pause;
 }
 
 export interface Trainingstag {
