@@ -1,0 +1,97 @@
+/* Bewusst schlicht: lesbar, aber ohne Design-Feinschliff (siehe AUFTRAG.md). */
+body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+form > label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+fieldset {
+  display: grid;
+  gap: 0.25rem;
+}
+
+select,
+button {
+  font: inherit;
+  padding: 0.4rem;
+}
+
+.fehler {
+  color: #b00020;
+}
+
+.fehler:empty {
+  display: none;
+}
+
+table {
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+th,
+td {
+  border: 1px solid #999;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  background: #eee;
+}
+
+/* Auf schmalen Bildschirmen (Handy im Park) wird jede Übung zu einer Karte:
+   Die Kopfzeile verschwindet, der Kurztitel steht vor jedem Wert. */
+@media (max-width: 40rem) {
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  tbody tr {
+    border: 1px solid #999;
+    margin-bottom: 0.75rem;
+    padding: 0.3rem 0;
+  }
+
+  tbody th,
+  tbody td {
+    border: none;
+    padding: 0.15rem 0.6rem;
+  }
+
+  tbody td::before {
+    content: attr(data-titel) ": ";
+    font-weight: 600;
+  }
+}
+
+/* Beim Drucken steht nur der Plan auf dem Blatt. */
+@media print {
+  form,
+  .fehler {
+    display: none;
+  }
+}
