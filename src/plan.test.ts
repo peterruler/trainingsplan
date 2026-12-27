@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { bedarfFuer, tagestypenFuer } from "./aufteilung";
+import { pauseFuer } from "./pause";
 import { erstellePlan } from "./plan";
 import {
   BEWEGUNGSMUSTER,
@@ -8,7 +9,7 @@ import {
   TRAININGSTAGE,
   ZIELE,
 } from "./typen";
-import type { Eingaben, Geraet, Plan, Uebung } from "./typen";
+import type { Eingaben, Geraet, Plan, Uebung, Ziel } from "./typen";
 import { UEBUNGEN } from "./uebungen";
 import { umfangFuer } from "./umfang";
 
@@ -115,7 +116,7 @@ function verstoesse(eingaben: Eingaben, plan: Plan): string[] {
     if (new Set(ids).size !== ids.length)
       gefunden.push(`${tagName}: eine Übung kommt doppelt vor`);
 
-    for (const { uebung, umfang } of tag.uebungen) {
+    for (const { uebung, umfang, pause } of tag.uebungen) {
       const fehlend = uebung.geraete.filter(
         (geraet) => !eingaben.geraete.includes(geraet),
       );
@@ -135,6 +136,10 @@ function verstoesse(eingaben: Eingaben, plan: Plan): string[] {
       );
       if (JSON.stringify(umfang) !== JSON.stringify(erwartet)) {
         gefunden.push(`${tagName}: ${uebung.id} hat einen falschen Umfang`);
+      }
+
+      if (JSON.stringify(pause) !== JSON.stringify(pauseFuer(eingaben.ziel))) {
+        gefunden.push(`${tagName}: ${uebung.id} hat eine falsche Pause`);
       }
     }
   });
@@ -220,6 +225,40 @@ describe("erstellePlan mit fester Testliste", () => {
         bis: 40,
         einheit: "sekunden",
       });
+    }
+  });
+
+  test.each<[Ziel, number, number]>([
+    ["kraft", 120, 180],
+    ["muskelaufbau", 60, 90],
+    ["ausdauer", 30, 45],
+  ])(
+    "%s: jede Übung hat %i bis %i Sekunden Pause zwischen den Sätzen",
+    (ziel, von, bis) => {
+      // 4 Tage: Der Plan enthält dynamische Übungen und die Halteübung "rumpf-1".
+      const eintraege = erstellePlan(
+        { ...anfaenger, trainingstage: 4, ziel },
+        LISTE,
+      ).tage.flatMap((tag) => tag.uebungen);
+      expect(eintraege.length).toBeGreaterThan(0);
+      for (const eintrag of eintraege) {
+        expect(eintrag.pause).toEqual({ von, bis });
+      }
+    },
+  );
+
+  test("die Pause hängt nicht von Stufe oder Geräten ab", () => {
+    for (const stufe of STUFEN) {
+      for (const geraete of [[], GERAETE]) {
+        const eintraege = erstellePlan(
+          { ...anfaenger, stufe, geraete, ziel: "kraft" },
+          LISTE,
+        ).tage.flatMap((tag) => tag.uebungen);
+        expect(eintraege.length).toBeGreaterThan(0);
+        for (const eintrag of eintraege) {
+          expect(eintrag.pause).toEqual({ von: 120, bis: 180 });
+        }
+      }
     }
   });
 

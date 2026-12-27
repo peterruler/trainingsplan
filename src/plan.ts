@@ -1,6 +1,7 @@
-// Plan-Erstellung: setzt Aufteilung, Übungsauswahl und Umfang zusammen
+// Plan-Erstellung: setzt Aufteilung, Übungsauswahl, Umfang und Pause zusammen
 import { bedarfFuer, tagestypenFuer } from "./aufteilung";
 import { waehleUebungen } from "./auswahl";
+import { pauseFuer } from "./pause";
 import { BEWEGUNGSMUSTER } from "./typen";
 import type { Eingaben, Plan, PlanUebung, Trainingstag, Uebung } from "./typen";
 import { UEBUNGEN } from "./uebungen";
@@ -19,6 +20,7 @@ export function erstellePlan(
           (uebung): PlanUebung => ({
             uebung,
             umfang: umfangFuer(eingaben.ziel, eingaben.stufe, uebung.einheit),
+            pause: pauseFuer(eingaben.ziel),
           }),
         ),
       );
