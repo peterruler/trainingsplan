@@ -8,7 +8,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "liegestuetze",
     name: "Liegestütze",
-    leichtereVariante: "",
+    leichtereVariante: "Knie-Liegestütze",
     muster: "druecken",
     stufe: "anfaenger",
     geraete: [],
@@ -17,7 +17,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "stuetz-am-barren",
     name: "Stütz am Barren halten",
-    leichtereVariante: "",
+    leichtereVariante: "Stütz am Barren mit Füßen am Boden (Beine tragen mit)",
     muster: "druecken",
     stufe: "anfaenger",
     geraete: ["dip-barren"],
@@ -26,7 +26,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "erhoehte-liegestuetze",
     name: "Erhöhte Liegestütze (Hände erhöht)",
-    leichtereVariante: "",
+    leichtereVariante: "Wand-Liegestütze (im Stehen gegen die Wand)",
     muster: "druecken",
     stufe: "anfaenger",
     geraete: [],
@@ -35,7 +35,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "knie-liegestuetze",
     name: "Knie-Liegestütze",
-    leichtereVariante: "",
+    leichtereVariante: "Knie-Liegestütze mit erhöhten Händen",
     muster: "druecken",
     stufe: "anfaenger",
     geraete: [],
@@ -44,7 +44,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "dips",
     name: "Dips",
-    leichtereVariante: "",
+    leichtereVariante: "Negativ-Dips (nur langsam ablassen)",
     muster: "druecken",
     stufe: "fortgeschritten",
     geraete: ["dip-barren"],
@@ -53,7 +53,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "ring-liegestuetze",
     name: "Ring-Liegestütze",
-    leichtereVariante: "",
+    leichtereVariante: "Ring-Liegestütze mit höher gehängten Ringen",
     muster: "druecken",
     stufe: "fortgeschritten",
     geraete: ["ringe"],
@@ -62,7 +62,8 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "pike-push-ups",
     name: "Pike Push-ups",
-    leichtereVariante: "",
+    leichtereVariante:
+      "Pike Push-ups mit flacherem Winkel (Füße weiter hinten)",
     muster: "druecken",
     stufe: "fortgeschritten",
     geraete: [],
@@ -71,7 +72,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "diamant-liegestuetze",
     name: "Diamant-Liegestütze",
-    leichtereVariante: "",
+    leichtereVariante: "Diamant-Liegestütze auf den Knien",
     muster: "druecken",
     stufe: "fortgeschritten",
     geraete: [],
@@ -80,7 +81,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "ring-dips",
     name: "Ring-Dips",
-    leichtereVariante: "",
+    leichtereVariante: "Negative Ring-Dips (nur langsam ablassen)",
     muster: "druecken",
     stufe: "profi",
     geraete: ["ringe"],
@@ -89,7 +90,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "handstand-liegestuetze",
     name: "Handstand-Liegestütze an der Wand",
-    leichtereVariante: "",
+    leichtereVariante: "Handstand-Liegestütze an der Wand mit halber Tiefe",
     muster: "druecken",
     stufe: "profi",
     geraete: [],
@@ -98,7 +99,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "archer-liegestuetze",
     name: "Archer-Liegestütze",
-    leichtereVariante: "",
+    leichtereVariante: "Archer-Liegestütze auf den Knien",
     muster: "druecken",
     stufe: "profi",
     geraete: [],
@@ -109,7 +110,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "ring-rudern",
     name: "Ring-Rudern",
-    leichtereVariante: "",
+    leichtereVariante: "Ring-Rudern aufrechter stehend (Füße weiter hinten)",
     muster: "ziehen",
     stufe: "anfaenger",
     geraete: ["ringe"],
@@ -118,7 +119,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "band-klimmzuege",
     name: "Klimmzüge mit Band",
-    leichtereVariante: "",
+    leichtereVariante: "Negativ-Klimmzüge mit Band (nur langsam ablassen)",
     muster: "ziehen",
     stufe: "anfaenger",
     geraete: ["klimmzugstange", "baender"],
@@ -127,7 +128,8 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "band-rudern",
     name: "Band-Rudern",
-    leichtereVariante: "",
+    leichtereVariante:
+      "Band-Rudern mit weniger Bandspannung (näher am Fixpunkt)",
     muster: "ziehen",
     stufe: "anfaenger",
     geraete: ["baender"],
@@ -136,7 +138,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "haengen-an-der-stange",
     name: "Hängen an der Stange",
-    leichtereVariante: "",
+    leichtereVariante: "Hängen mit abgestützten Füßen (Boden oder Stuhl)",
     muster: "ziehen",
     stufe: "anfaenger",
     geraete: ["klimmzugstange"],
@@ -145,7 +147,8 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "tisch-rudern",
     name: "Tisch-Rudern",
-    leichtereVariante: "",
+    leichtereVariante:
+      "Tisch-Rudern mit angewinkelten Beinen (Füße aufgestellt)",
     muster: "ziehen",
     stufe: "anfaenger",
     geraete: [],
@@ -154,7 +157,8 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "tuerrahmen-rudern",
     name: "Türrahmen-Rudern",
-    leichtereVariante: "",
+    leichtereVariante:
+      "Türrahmen-Rudern aufrechter stehend (weniger zurücklehnen)",
     muster: "ziehen",
     stufe: "anfaenger",
     geraete: [],
@@ -163,7 +167,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "ruecken-engel",
     name: "Rücken-Engel in Bauchlage",
-    leichtereVariante: "",
+    leichtereVariante: "Rücken-Engel mit gebeugten Armen (kürzerer Hebel)",
     muster: "ziehen",
     stufe: "anfaenger",
     geraete: [],
@@ -172,7 +176,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "klimmzuege",
     name: "Klimmzüge",
-    leichtereVariante: "",
+    leichtereVariante: "Negativ-Klimmzüge (nur langsam ablassen)",
     muster: "ziehen",
     stufe: "fortgeschritten",
     geraete: ["klimmzugstange"],
@@ -181,7 +185,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "ring-klimmzuege",
     name: "Ring-Klimmzüge",
-    leichtereVariante: "",
+    leichtereVariante: "Negative Ring-Klimmzüge (nur langsam ablassen)",
     muster: "ziehen",
     stufe: "fortgeschritten",
     geraete: ["ringe"],
@@ -190,7 +194,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "muscle-up",
     name: "Muscle-up",
-    leichtereVariante: "",
+    leichtereVariante: "Hohe Klimmzüge (Brust bis zur Stange)",
     muster: "ziehen",
     stufe: "profi",
     geraete: ["klimmzugstange"],
@@ -199,7 +203,8 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "front-lever-tuck",
     name: "Front Lever Tuck",
-    leichtereVariante: "",
+    leichtereVariante:
+      "Front Lever Tuck in kurzen Haltephasen (je 3 bis 5 Sekunden)",
     muster: "ziehen",
     stufe: "profi",
     geraete: ["klimmzugstange"],
@@ -210,7 +215,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "seitschritte-mit-band",
     name: "Seitschritte mit Band",
-    leichtereVariante: "",
+    leichtereVariante: "Seitschritte mit Band über den Knien (kürzerer Hebel)",
     muster: "beine",
     stufe: "anfaenger",
     geraete: ["baender"],
@@ -219,7 +224,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "kniebeugen",
     name: "Kniebeugen",
-    leichtereVariante: "",
+    leichtereVariante: "Halbe Kniebeugen (Gesäß bleibt über Kniehöhe)",
     muster: "beine",
     stufe: "anfaenger",
     geraete: [],
@@ -228,7 +233,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "ausfallschritte",
     name: "Ausfallschritte",
-    leichtereVariante: "",
+    leichtereVariante: "Ausfallschritte am Platz (Füße bleiben stehen)",
     muster: "beine",
     stufe: "anfaenger",
     geraete: [],
@@ -237,7 +242,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "beckenheben",
     name: "Beckenheben",
-    leichtereVariante: "",
+    leichtereVariante: "Beckenheben nur halb hoch, unten kurz ablegen",
     muster: "beine",
     stufe: "anfaenger",
     geraete: [],
@@ -246,7 +251,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "wadenheben",
     name: "Wadenheben",
-    leichtereVariante: "",
+    leichtereVariante: "Wadenheben beidbeinig mit Festhalten an der Wand",
     muster: "beine",
     stufe: "anfaenger",
     geraete: [],
@@ -255,7 +260,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "wandsitz",
     name: "Wandsitz",
-    leichtereVariante: "",
+    leichtereVariante: "Wandsitz höher ansetzen (Knie weniger gebeugt)",
     muster: "beine",
     stufe: "anfaenger",
     geraete: [],
@@ -264,7 +269,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "bulgarische-kniebeugen",
     name: "Bulgarische Kniebeugen",
-    leichtereVariante: "",
+    leichtereVariante: "Split-Kniebeugen (hinterer Fuß am Boden statt erhöht)",
     muster: "beine",
     stufe: "fortgeschritten",
     geraete: [],
@@ -273,7 +278,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "sprungkniebeugen",
     name: "Sprungkniebeugen",
-    leichtereVariante: "",
+    leichtereVariante: "Kniebeugen ohne Sprung, zügig bis in den Zehenstand",
     muster: "beine",
     stufe: "fortgeschritten",
     geraete: [],
@@ -282,7 +287,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "einbeiniges-beckenheben",
     name: "Einbeiniges Beckenheben",
-    leichtereVariante: "",
+    leichtereVariante: "Beidbeinig anheben, einbeinig langsam ablassen",
     muster: "beine",
     stufe: "fortgeschritten",
     geraete: [],
@@ -291,7 +296,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "pistol-squats",
     name: "Pistol Squats",
-    leichtereVariante: "",
+    leichtereVariante: "Pistol Squats mit Festhalten (z. B. am Türrahmen)",
     muster: "beine",
     stufe: "profi",
     geraete: [],
@@ -302,7 +307,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "unterarmstuetz",
     name: "Unterarmstütz",
-    leichtereVariante: "",
+    leichtereVariante: "Unterarmstütz auf den Knien",
     muster: "rumpf",
     stufe: "anfaenger",
     geraete: [],
@@ -311,7 +316,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "beinheben-im-liegen",
     name: "Beinheben im Liegen",
-    leichtereVariante: "",
+    leichtereVariante: "Beinheben im Liegen mit angewinkelten Knien",
     muster: "rumpf",
     stufe: "anfaenger",
     geraete: [],
@@ -320,7 +325,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "seitstuetz",
     name: "Seitstütz",
-    leichtereVariante: "",
+    leichtereVariante: "Seitstütz mit abgelegtem unteren Knie",
     muster: "rumpf",
     stufe: "anfaenger",
     geraete: [],
@@ -329,7 +334,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "bergsteiger",
     name: "Bergsteiger",
-    leichtereVariante: "",
+    leichtereVariante: "Langsame Bergsteiger (Fuß jeweils kurz absetzen)",
     muster: "rumpf",
     stufe: "anfaenger",
     geraete: [],
@@ -338,7 +343,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "knieheben-im-hang",
     name: "Knieheben im Hang",
-    leichtereVariante: "",
+    leichtereVariante: "Knieheben im Hang abwechselnd mit einem Bein",
     muster: "rumpf",
     stufe: "fortgeschritten",
     geraete: ["klimmzugstange"],
@@ -347,7 +352,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "l-sit",
     name: "L-Sit am Barren",
-    leichtereVariante: "",
+    leichtereVariante: "L-Sit am Barren mit angezogenen Knien (Tuck-Sit)",
     muster: "rumpf",
     stufe: "fortgeschritten",
     geraete: ["dip-barren"],
@@ -356,7 +361,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "ring-rollouts",
     name: "Ring-Rollouts",
-    leichtereVariante: "",
+    leichtereVariante: "Ring-Rollouts mit höher gehängten Ringen (aufrechter)",
     muster: "rumpf",
     stufe: "fortgeschritten",
     geraete: ["ringe"],
@@ -365,7 +370,8 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "hollow-hold",
     name: "Hollow Hold",
-    leichtereVariante: "",
+    leichtereVariante:
+      "Hollow Hold mit angezogenen Knien, Arme neben dem Körper",
     muster: "rumpf",
     stufe: "fortgeschritten",
     geraete: [],
@@ -374,7 +380,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "beinheben-im-hang",
     name: "Beinheben im Hang",
-    leichtereVariante: "",
+    leichtereVariante: "Beinheben im Hang mit gebeugten Knien (kürzerer Hebel)",
     muster: "rumpf",
     stufe: "profi",
     geraete: ["klimmzugstange"],
@@ -383,7 +389,7 @@ export const UEBUNGEN: readonly Uebung[] = [
   {
     id: "dragon-flag",
     name: "Dragon Flag",
-    leichtereVariante: "",
+    leichtereVariante: "Dragon Flag mit angezogenen Knien (Tuck-Variante)",
     muster: "rumpf",
     stufe: "profi",
     geraete: [],
