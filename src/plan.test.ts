@@ -18,6 +18,7 @@ const LISTE: readonly Uebung[] = [
     [1, 2, 3].map((nr): Uebung => ({
       id: `${muster}-${nr}`,
       name: `${muster} ${nr}`,
+      leichtereVariante: `${muster} ${nr} leichter`,
       muster,
       stufe: "anfaenger",
       geraete: [],
@@ -27,6 +28,7 @@ const LISTE: readonly Uebung[] = [
   {
     id: "dips",
     name: "Dips",
+    leichtereVariante: "Negativ-Dips",
     muster: "druecken",
     stufe: "fortgeschritten",
     geraete: ["dip-barren"],
@@ -35,6 +37,7 @@ const LISTE: readonly Uebung[] = [
   {
     id: "klimmzuege",
     name: "Klimmzüge",
+    leichtereVariante: "Negativ-Klimmzüge",
     muster: "ziehen",
     stufe: "fortgeschritten",
     geraete: ["klimmzugstange"],
@@ -43,6 +46,7 @@ const LISTE: readonly Uebung[] = [
   {
     id: "muscle-up",
     name: "Muscle-up",
+    leichtereVariante: "Hohe Klimmzüge",
     muster: "ziehen",
     stufe: "profi",
     geraete: ["klimmzugstange"],
@@ -345,5 +349,16 @@ describe("erstellePlan mit der echten Übungsdatenbank", () => {
       .flatMap((tag) => tag.uebungen)
       .map((eintrag) => eintrag.uebung.stufe);
     expect(stufen).toContain("profi");
+  });
+
+  test("jede Übung in jedem der 720 Pläne trägt eine ausgefüllte leichtere Variante", () => {
+    const ohneVariante = new Set(
+      alleEingaben()
+        .flatMap((eingaben) => erstellePlan(eingaben).tage)
+        .flatMap((tag) => tag.uebungen)
+        .filter((eintrag) => eintrag.uebung.leichtereVariante.trim() === "")
+        .map((eintrag) => eintrag.uebung.id),
+    );
+    expect([...ohneVariante]).toEqual([]);
   });
 });

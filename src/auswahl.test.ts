@@ -9,7 +9,15 @@ function uebung(
   stufe: Stufe,
   geraete: readonly Geraet[] = [],
 ): Uebung {
-  return { id, name: id, muster, stufe, geraete, einheit: "wiederholungen" };
+  return {
+    id,
+    name: id,
+    leichtereVariante: `${id} leichter`,
+    muster,
+    stufe,
+    geraete,
+    einheit: "wiederholungen",
+  };
 }
 
 function ids(liste: readonly Uebung[]): string[] {
