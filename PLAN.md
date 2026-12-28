@@ -17,6 +17,7 @@ Eine kleine Web-App ohne Server, die aus Erfahrung, Trainingstagen, Geräten und
 - **Leichtere Variante:** Jede Übung hat eine, die kein zusätzliches Gerät braucht.
 - **Plan nutzen:** Nur anzeigen; Sichern über die Druckfunktion des Browsers.
 - **Reihenfolge:** Erst Tests und Logik, dann die Oberfläche.
+- **Design:** „Parcours-Schild“ – blaue Starttafel mit dem Formular, darunter ein Weg mit einem Schild je Trainingstag. Schrift Sofia Sans, lokal eingebunden (läuft ohne Netz).
 
 ## Annahmen
 
@@ -43,6 +44,7 @@ Eine kleine Web-App ohne Server, die aus Erfahrung, Trainingstagen, Geräten und
 8. ✅ Formular und Plananzeige.
 9. ✅ Browser-Check als Tester; hohe und die meisten mittleren Befunde behoben.
 10. ✅ Zusätzlich: Pause und leichtere Variante je Übung, Wechsel der Übungen über die Woche.
+11. ✅ Design „Parcours-Schild“ mit dem frontend-design-Plugin; Auswahlknöpfe statt Auswahllisten.
 
 ## Offen aus dem Browser-Check
 
@@ -50,11 +52,11 @@ Eine kleine Web-App ohne Server, die aus Erfahrung, Trainingstagen, Geräten und
 - Fachbegriffe und die drei Stufen sind nicht erklärt.
 - Bei Kraft bleiben sehr leichte Übungen (Beckenheben, Wadenheben) und Sprungkniebeugen mit 3–6 fragwürdig.
 - Tage desselben Typs gleichen sich, wo eine Stufe nur so viele Übungen hat, wie der Tag braucht.
-- Druck: Spaltenbreiten uneinheitlich, kein Datum. Kleine Ankreuzfelder, „Sätze × Umfang“ ist sperrig.
+- Druck: kein Datum. „Sätze × Umfang“ ist als Spaltentitel sperrig.
 
 ## Nicht in dieser Version
 
 - Login, Konten, Server, Ernährungspläne (laut Auftrag)
 - Skill-Ziele wie Handstand oder Muscle-up, Progression über mehrere Wochen
 - Speichern, Teilen per Link, Zufallsvarianten
-- Design-Feinschliff, Veröffentlichung im Netz
+- Veröffentlichung im Netz

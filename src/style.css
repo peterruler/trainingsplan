@@ -1,63 +1,550 @@
-/* Bewusst schlicht: lesbar, aber ohne Design-Feinschliff (siehe AUFTRAG.md). */
+/* Design „Parcours-Schild“: Die Seite sieht aus wie ein Fitness-Parcours im Wald.
+   Oben die blaue Starttafel mit den Angaben, darunter der Weg mit einem Schild je Trainingstag. */
+@import "@fontsource-variable/sofia-sans/wght.css";
+@import "@fontsource-variable/sofia-sans-extra-condensed/wght.css";
+
+:root {
+  color-scheme: light;
+
+  --flechte: #e8ece3; /* Seitenhintergrund, hell genug für Sonnenlicht */
+  --email: #fdfefb; /* Schildfläche und Schrift auf Blau */
+  --schildblau: #1a4fa0;
+  --nachtblau: #12213f; /* Text */
+  --wegmarke: #f6c324; /* Stationsnummern und Hauptknopf */
+  --signalrot: #b3261e; /* nur für Fehler */
+
+  --text-leise: color-mix(in srgb, var(--nachtblau) 70%, var(--email));
+  --linie: color-mix(in srgb, var(--nachtblau) 14%, var(--email));
+
+  --schrift:
+    "Sofia Sans Variable", "DIN Alternate", Bahnschrift, system-ui, sans-serif;
+  --schrift-schmal:
+    "Sofia Sans Extra Condensed Variable", "DIN Condensed", Bahnschrift,
+    "Arial Narrow", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
+  background: var(--flechte);
+  color: var(--nachtblau);
+  font-family: var(--schrift);
+  font-size: 1.0625rem;
   line-height: 1.5;
+  margin: 0;
+}
+
+#app {
   margin: 0 auto;
-  max-width: 60rem;
-  padding: 1rem;
+  max-width: 62rem;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--schrift-schmal);
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--schildblau);
+  outline-offset: 3px;
+}
+
+/* ---------- Starttafel: Titel und Formular ---------- */
+
+/* Die weiße Linie knapp innerhalb des Rands macht aus der Fläche ein Schild. */
+.starttafel {
+  background: var(--schildblau);
+  border-radius: 1.25rem;
+  box-shadow:
+    inset 0 0 0 0.4rem var(--schildblau),
+    inset 0 0 0 0.525rem var(--email);
+  color: var(--email);
+  display: grid;
+  gap: 2rem;
+  padding: 2.25rem 1.5rem 2rem;
+}
+
+/* Der Titel füllt die Breite seiner Spalte: „Trainingsplan-“ passt genau in eine Zeile. */
+.tafelkopf {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* Die Größe ist auf die schmale Schrift abgestimmt. Bis sie geladen ist, bricht eine breitere Ersatzschrift lieber im Wort um, als aus der Tafel zu ragen. */
+h1 {
+  font-size: min(21.5cqi, 6.5rem);
+  line-height: 0.86;
+  overflow-wrap: anywhere;
+}
+
+.einleitung {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  margin: 0;
+  max-width: 22rem;
 }
 
 form {
   display: grid;
-  gap: 1rem;
-  max-width: 24rem;
-}
-
-form > label {
-  display: grid;
-  gap: 0.25rem;
+  gap: 1.35rem;
 }
 
 fieldset {
-  display: grid;
-  gap: 0.25rem;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
 }
 
-select,
+legend {
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+  padding: 0;
+}
+
+/* Auswahlknöpfe: Felder hängen aneinander, weil genau eines gilt.
+   Reicht die Breite bei stark vergrößerter Schrift nicht, rutschen Felder in die nächste Zeile, statt aus der Tafel zu ragen. */
+.segmente {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
+.segmente label {
+  cursor: pointer;
+  flex: 1 1 auto;
+  position: relative;
+}
+
+.segmente label + label {
+  margin-left: -2px;
+}
+
+/* Der echte Auswahlknopf liegt unsichtbar über seinem Feld und bleibt so mit Tastatur und Vorleseprogramm bedienbar. */
+.segmente input {
+  cursor: pointer;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.segmente span {
+  align-items: center;
+  border: 2px solid var(--email);
+  display: flex;
+  font-weight: 650;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 0.55rem;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.segmente label:first-child span {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.segmente label:last-child span {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.segmente label:hover span {
+  background: color-mix(in srgb, var(--email) 16%, transparent);
+}
+
+.segmente input:checked + span {
+  background: var(--email);
+  color: var(--schildblau);
+}
+
+.segmente input:focus-visible + span {
+  outline: 3px solid var(--wegmarke);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Im Kontrastmodus ersetzt der Browser die Farben. Die gewählte Antwort bekommt deshalb seine Markierfarben. */
+@media (forced-colors: active) {
+  .segmente input:checked + span {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+/* Ankreuzfelder: einzelne Felder, weil mehrere gelten können. */
+.kaestchen {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.kaestchen label {
+  align-items: center;
+  border: 2px solid color-mix(in srgb, var(--email) 45%, transparent);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  display: flex;
+  font-weight: 600;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.75rem;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+
+.kaestchen label:hover {
+  border-color: var(--email);
+}
+
+.kaestchen label:has(input:checked) {
+  background: color-mix(in srgb, var(--email) 14%, transparent);
+  border-color: var(--email);
+}
+
+.kaestchen input {
+  appearance: none;
+  border: 2px solid var(--email);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  display: grid;
+  flex: none;
+  height: 1.375rem;
+  margin: 0;
+  place-content: center;
+  width: 1.375rem;
+}
+
+.kaestchen input:checked {
+  background: var(--email);
+}
+
+/* Der Haken: zwei Kanten eines gedrehten Rechtecks. */
+.kaestchen input:checked::before {
+  border: solid var(--schildblau);
+  border-width: 0 0 3px 3px;
+  content: "";
+  height: 0.4rem;
+  transform: translateY(-1px) rotate(-45deg);
+  width: 0.75rem;
+}
+
+.kaestchen input:focus-visible {
+  outline: 3px solid var(--wegmarke);
+  outline-offset: 2px;
+}
+
+fieldset small {
+  display: block;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+}
+
 button {
+  background: var(--wegmarke);
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--nachtblau);
+  cursor: pointer;
   font: inherit;
-  padding: 0.4rem;
+  font-size: 1.1875rem;
+  font-weight: 750;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  transition: background-color 120ms;
+}
+
+button:hover {
+  background: #ffd650;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline-color: var(--email);
 }
 
 .fehler {
-  color: #b00020;
+  background: var(--email);
+  border: 2px solid var(--signalrot);
+  border-radius: 0.6rem;
+  color: var(--signalrot);
+  font-weight: 650;
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
 }
 
 .fehler:empty {
   display: none;
 }
 
+/* ---------- Plan ---------- */
+
+#plan:not(:empty) {
+  margin-top: 3rem;
+}
+
+h2 {
+  font-size: clamp(2.75rem, 10vw, 3.75rem);
+  scroll-margin-top: 1rem;
+}
+
+/* Die Plan-Überschrift bekommt nach dem Erstellen den Fokus, braucht aber keinen Rahmen. */
+#plan h2:focus {
+  outline: none;
+}
+
+.angaben {
+  color: var(--text-leise);
+  margin: 0.6rem 0 0;
+}
+
+/* Hinweise stehen auf Gelb wie ein Hinweisschild am Weg. */
+.hinweise {
+  background: color-mix(in srgb, var(--wegmarke) 26%, var(--email));
+  border: 2px solid var(--wegmarke);
+  border-radius: 0.6rem;
+  margin: 1.25rem 0 0;
+  max-width: 46rem;
+  padding: 0.9rem 1.1rem 0.9rem 2.3rem;
+}
+
+.hinweise li + li {
+  margin-top: 0.35rem;
+}
+
+/* Der Weg: eine gestrichelte Linie, an der die Stationen hängen. */
+.weg {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2.25rem;
+  position: relative;
+}
+
+.weg::before {
+  border-left: 3px dashed color-mix(in srgb, var(--nachtblau) 38%, transparent);
+  bottom: 0;
+  content: "";
+  left: calc(1.375rem - 1.5px);
+  position: absolute;
+  top: -1rem;
+}
+
+.station {
+  align-items: start;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  position: relative;
+}
+
+/* Die Stationsnummer bleibt beim Blättern am oberen Rand stehen, solange ihr Tag zu sehen ist. */
+.wegmarke {
+  background: var(--wegmarke);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.35rem var(--flechte);
+  display: grid;
+  font-family: var(--schrift-schmal);
+  font-size: 1.875rem;
+  font-weight: 800;
+  height: 2.75rem;
+  line-height: 1;
+  margin-top: 0.3rem;
+  place-items: center;
+  position: sticky;
+  top: 1rem;
+  width: 2.75rem;
+}
+
+.schild {
+  background: var(--email);
+  border: 2px solid var(--schildblau);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+h3 {
+  background: var(--schildblau);
+  color: var(--email);
+  font-size: 2rem;
+  letter-spacing: 0.01em;
+  padding: 0.7rem 0.9rem 0.6rem;
+}
+
 table {
   border-collapse: collapse;
-  margin-bottom: 1.5rem;
+  table-layout: fixed;
   width: 100%;
 }
 
 th,
 td {
-  border: 1px solid #999;
-  padding: 0.4rem 0.6rem;
+  padding: 0.65rem 0.9rem;
   text-align: left;
   vertical-align: top;
 }
 
 thead th {
-  background: #eee;
+  background: color-mix(in srgb, var(--schildblau) 9%, var(--email));
+  color: var(--text-leise);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  vertical-align: bottom;
 }
 
-/* Auf schmalen Bildschirmen (Handy im Park) wird jede Übung zu einer Karte:
-   Die Kopfzeile verschwindet, der Kurztitel steht vor jedem Wert. */
-@media (max-width: 40rem) {
+/* Feste Spaltenbreiten: Alle Tage sehen gleich aus, auch auf dem Ausdruck. */
+thead th:nth-child(1) {
+  width: 25%;
+}
+
+thead th:nth-child(2) {
+  width: 26%;
+}
+
+thead th:nth-child(3) {
+  width: 22%;
+}
+
+tbody tr + tr {
+  border-top: 1px solid var(--linie);
+}
+
+tbody th {
+  font-weight: 750;
+}
+
+tbody td:nth-child(2) {
+  font-weight: 600;
+}
+
+/* Nach „Plan erstellen“ erscheinen die Stationen der Reihe nach entlang des Wegs.
+   Nur am Bildschirm: Auf dem Ausdruck darf kein Schild mitten im Aufklappen stehen. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mit-auftritt .wegmarke {
+    animation: marke-setzen 280ms cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
+    animation-delay: calc(var(--platz, 0) * 110ms);
+  }
+
+  .mit-auftritt .schild {
+    animation: schild-aufklappen 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--platz, 0) * 110ms + 80ms);
+  }
+}
+
+@keyframes marke-setzen {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes schild-aufklappen {
+  from {
+    clip-path: inset(0 100% 0 0 round 0.75rem);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 0.75rem);
+  }
+}
+
+/* ---------- Sehr schmale Bildschirme ----------
+   „Fortgeschritten“ ist lang: Die Auswahlknöpfe rücken enger zusammen, damit alle drei in eine Zeile passen. */
+@media (max-width: 24rem) {
+  .starttafel {
+    padding-inline: 1.25rem;
+  }
+
+  .segmente span {
+    font-size: 0.875rem;
+    padding: 0 0.3rem;
+  }
+}
+
+/* ---------- Breite Bildschirme ---------- */
+
+@media (min-width: 26rem) {
+  .kaestchen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  button {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 56rem) {
+  #app {
+    padding-top: 2.5rem;
+  }
+
+  .starttafel {
+    gap: 3rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    padding: 3.25rem 3rem 3rem;
+  }
+
+  /* Titel oben, Einleitung unten auf Höhe des Knopfs: Die Tafel ist bis zum Rand genutzt. */
+  .tafelkopf {
+    align-content: space-between;
+  }
+}
+
+/* ---------- Schmale Bildschirme (Handy im Park) ----------
+   Jede Übung wird zu einem Block: Die Kopfzeile verschwindet, der Kurztitel steht vor jedem Wert.
+   Die Stationsnummer rückt in den Kopf des Schilds, der Weg ist zwischen den Schildern zu sehen.
+   Gilt nur am Bildschirm: Ein Blatt mit breiten Rändern ist schmaler als 44rem, soll aber die Tabelle zeigen. */
+@media screen and (max-width: 44rem) {
+  #app {
+    padding: 0.75rem 0.75rem 3rem;
+  }
+
+  .weg::before {
+    left: calc(1.875rem - 1.5px);
+  }
+
+  .station {
+    display: block;
+  }
+
+  .wegmarke {
+    box-shadow: none;
+    font-size: 1.5rem;
+    height: 2.25rem;
+    left: 0.75rem;
+    margin: 0;
+    position: absolute;
+    top: 0.6rem;
+    width: 2.25rem;
+    z-index: 1;
+  }
+
+  h3 {
+    align-items: center;
+    display: flex;
+    font-size: 1.75rem;
+    min-height: 3.45rem;
+    padding: 0.5rem 1rem 0.4rem 3.6rem;
+  }
+
   thead {
     display: none;
   }
@@ -71,45 +558,115 @@ thead th {
   }
 
   tbody tr {
-    border: 1px solid #999;
-    margin-bottom: 0.75rem;
-    padding: 0.3rem 0;
+    padding: 0.8rem 1rem 0.85rem;
   }
 
-  tbody th,
+  tbody th {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    padding: 0 0 0.3rem;
+  }
+
+  /* Sätze und Umfang erklären sich selbst und stehen ohne Kurztitel direkt unter dem Namen. */
   tbody td {
-    border: none;
-    padding: 0.15rem 0.6rem;
+    padding: 0.1rem 0;
   }
 
-  tbody td::before {
-    content: attr(data-titel) ": ";
-    font-weight: 600;
+  tbody td + td {
+    column-gap: 0.75rem;
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+  }
+
+  tbody td + td::before {
+    color: var(--text-leise);
+    content: attr(data-titel);
+    font-size: 0.875rem;
+    padding-top: 0.15em;
   }
 }
 
-/* Die Plan-Überschrift bekommt nach dem Erstellen den Fokus, braucht aber keinen Rahmen. */
-#plan h2:focus {
-  outline: none;
-}
-
-.hinweise {
-  padding-left: 1.2rem;
-}
-
-/* Beim Drucken steht nur der Plan auf dem Blatt, und kein Tag wird über zwei Seiten getrennt. */
+/* ---------- Druck ----------
+   Auf dem Blatt steht nur der Plan, schwarz auf weiß und ohne Farbflächen. Kein Tag wird über zwei Seiten getrennt. */
 @media print {
-  form,
-  .fehler {
+  body {
+    background: none;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  #app {
+    max-width: none;
+    padding: 0;
+  }
+
+  .starttafel,
+  .fehler,
+  .weg::before {
     display: none;
   }
 
-  #plan section,
+  #plan:not(:empty) {
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 26pt;
+  }
+
+  .angaben {
+    color: #000;
+  }
+
+  .hinweise {
+    background: none;
+    border: 1pt solid #000;
+  }
+
+  .weg {
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .station {
+    break-inside: avoid;
+    display: block;
+  }
+
+  .wegmarke {
+    display: none;
+  }
+
+  .schild {
+    background: none;
+    border: 1pt solid #000;
+  }
+
+  h3 {
+    background: none;
+    border-bottom: 1pt solid #000;
+    break-after: avoid;
+    color: #000;
+    font-size: 18pt;
+    padding: 0.4rem 0.8rem 0.3rem;
+  }
+
+  th,
+  td {
+    padding: 0.35rem 0.8rem;
+  }
+
+  thead th {
+    background: none;
+    color: #000;
+  }
+
   tr {
     break-inside: avoid;
   }
 
-  h3 {
-    break-after: avoid;
+  tbody tr,
+  tbody tr + tr {
+    border-top: 0.5pt solid #000;
   }
 }

@@ -23,63 +23,73 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return neu;
 }
 
-/** Auswahlfeld mit Beschriftung. `vorauswahl` ist der Wert, der anfangs gewählt ist. */
-function auswahlfeld(
+/**
+ * Gruppe aus Auswahlknöpfen mit Überschrift: Genau eine Antwort gilt, ein Tipp genügt.
+ * `vorauswahl` ist der Wert, der anfangs gewählt ist.
+ */
+function auswahlgruppe(
   name: string,
   beschriftung: string,
   optionen: readonly { wert: string; text: string }[],
   vorauswahl: string,
-): HTMLLabelElement {
-  const auswahl = element("select");
-  auswahl.name = name;
+): HTMLFieldSetElement {
+  const segmente = element("div");
+  segmente.className = "segmente";
   for (const { wert, text } of optionen) {
-    const option = element("option", text);
-    option.value = wert;
-    option.selected = wert === vorauswahl;
-    auswahl.append(option);
+    const auswahlknopf = element("input");
+    auswahlknopf.type = "radio";
+    auswahlknopf.name = name;
+    auswahlknopf.value = wert;
+    auswahlknopf.checked = wert === vorauswahl;
+    const label = element("label");
+    label.append(auswahlknopf, element("span", text));
+    segmente.append(label);
   }
-  const label = element("label", beschriftung);
-  label.append(auswahl);
-  return label;
+  const gruppe = element("fieldset");
+  gruppe.append(element("legend", beschriftung), segmente);
+  return gruppe;
 }
 
 /** Baut das Formular. Die Vorauswahl ergibt sofort einen sinnvollen Plan für Einsteiger. */
 export function baueFormular(): HTMLFormElement {
   const formular = element("form");
 
-  const stufe = auswahlfeld(
+  const stufe = auswahlgruppe(
     "stufe",
     "Erfahrung",
     STUFEN.map((wert) => ({ wert, text: STUFEN_NAMEN[wert] })),
     "anfaenger",
   );
 
-  const trainingstage = auswahlfeld(
+  const trainingstage = auswahlgruppe(
     "trainingstage",
     "Trainingstage pro Woche",
     TRAININGSTAGE.map((tage) => ({ wert: String(tage), text: String(tage) })),
     "3",
   );
 
-  const geraete = element("fieldset");
-  geraete.append(element("legend", "Vorhandene Geräte"));
+  const kaestchen = element("div");
+  kaestchen.className = "kaestchen";
   for (const geraet of GERAETE) {
-    const kaestchen = element("input");
-    kaestchen.type = "checkbox";
-    kaestchen.name = "geraete";
-    kaestchen.value = geraet;
+    const ankreuzfeld = element("input");
+    ankreuzfeld.type = "checkbox";
+    ankreuzfeld.name = "geraete";
+    ankreuzfeld.value = geraet;
     const label = element("label");
-    label.append(kaestchen, ` ${GERAETE_NAMEN[geraet]}`);
-    geraete.append(label);
+    label.append(ankreuzfeld, GERAETE_NAMEN[geraet]);
+    kaestchen.append(label);
   }
+  const geraete = element("fieldset");
   geraete.append(
+    element("legend", "Vorhandene Geräte"),
+    kaestchen,
     element(
       "small",
       "Nichts angekreuzt: Der Plan enthält nur Übungen ohne Gerät.",
     ),
   );
 
-  const ziel = auswahlfeld(
+  const ziel = auswahlgruppe(
     "ziel",
     "Ziel",
     ZIELE.map((wert) => ({ wert, text: ZIEL_NAMEN[wert] })),
@@ -94,12 +104,12 @@ export function baueFormular(): HTMLFormElement {
 }
 
 /**
- * Tabellenzelle mit Kurztitel. Auf schmalen Bildschirmen blendet das Stylesheet die Kopfzeile aus
- * und zeigt stattdessen diesen Kurztitel vor dem Wert an.
+ * Tabellenzelle, wahlweise mit Kurztitel. Auf schmalen Bildschirmen blendet das Stylesheet die Kopfzeile aus
+ * und zeigt stattdessen den Kurztitel vor dem Wert an. Ohne Kurztitel steht der Wert für sich.
  */
-function zelle(kurztitel: string, text: string): HTMLTableCellElement {
+function zelle(text: string, kurztitel?: string): HTMLTableCellElement {
   const neu = element("td", text);
-  neu.dataset.titel = kurztitel;
+  if (kurztitel !== undefined) neu.dataset.titel = kurztitel;
   return neu;
 }
 
@@ -128,9 +138,10 @@ function tagesTabelle(tag: Trainingstag): HTMLTableElement {
     name.scope = "row";
     zeile.append(
       name,
-      zelle("Sätze × Umfang", umfangText(umfang)),
-      zelle("Pause", pauseText(pause)),
-      zelle("Leichter", uebung.leichtereVariante),
+      // „3 × 8–12 Wiederholungen“ erklärt sich selbst und braucht auf dem Handy keinen Kurztitel.
+      zelle(umfangText(umfang)),
+      zelle(pauseText(pause), "Pause"),
+      zelle(uebung.leichtereVariante, "Leichter"),
     );
     rumpf.append(zeile);
   }
@@ -157,17 +168,30 @@ export function zeigePlan(
   for (const hinweis of hinweiseFuer(eingaben))
     hinweise.append(element("li", hinweis));
 
-  const abschnitte = plan.tage.map((tag) => {
-    const abschnitt = element("section");
-    abschnitt.append(element("h3", tagTitel(tag)), tagesTabelle(tag));
-    return abschnitt;
-  });
+  const angaben = element("p", eingabenText(eingaben));
+  angaben.className = "angaben";
 
-  bereich.replaceChildren(
-    ueberschrift,
-    element("p", eingabenText(eingaben)),
-    hinweise,
-    ...abschnitte,
-  );
+  // Der Weg: je Trainingstag eine Station mit Nummer am Weg und einem Schild daneben.
+  const weg = element("div");
+  weg.className = "weg";
+  for (const [platz, tag] of plan.tage.entries()) {
+    // Die Nummer steht schon im Titel des Schilds; Vorleseprogramme überspringen die Marke.
+    const marke = element("span", String(tag.nummer));
+    marke.className = "wegmarke";
+    marke.setAttribute("aria-hidden", "true");
+
+    const schild = element("div");
+    schild.className = "schild";
+    schild.append(element("h3", tagTitel(tag)), tagesTabelle(tag));
+
+    const station = element("section");
+    station.className = "station";
+    // Platz in der Reihe: Das Stylesheet lässt die Stationen damit nacheinander erscheinen.
+    station.style.setProperty("--platz", String(platz));
+    station.append(marke, schild);
+    weg.append(station);
+  }
+
+  bereich.replaceChildren(ueberschrift, angaben, hinweise, weg);
   return ueberschrift;
 }
